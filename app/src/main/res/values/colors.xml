@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dark_bg">#FF080B10</color>
+    <color name="cyan_primary">#FF00E5FF</color>
+    <color name="purple_primary">#FF7C4DFF</color>
+    <color name="neon_green">#FF00E676</color>
+    <color name="neon_red">#FFFF1744</color>
+</resources>

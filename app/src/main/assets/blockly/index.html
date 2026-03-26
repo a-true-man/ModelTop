@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ModelTop — Hook Editor</title>
+<style>
+/* ── Reset ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+/* Use 100vh NOT 100%. Inside Android WebView, html{height:100%} does NOT
+   resolve to the viewport height — the browser does not treat the initial
+   containing block as definite for % resolution, so body ends up 0px tall
+   and all flex children collapse to 0. 100vh is a direct viewport-unit and
+   is always equal to window.innerHeight, bypassing the % parent chain. */
+html, body { width:100%; height:100vh; margin:0; padding:0; overflow:hidden; }
+
+/* ── Theme variables (dark default; overridden for light by JS) ── */
+:root {
+  --bg:        #080B10;
+  --surface:   #0F1319;
+  --surface2:  #171D27;
+  --outline:   #252D3A;
+  --text:      #E8EAF0;
+  --text2:     #8C96A6;
+  --text3:     #4A5262;
+  --primary:   #00E5FF;
+  --secondary: #7C4DFF;
+  --green:     #00C853;
+  --red:       #FF1744;
+
+  /* layout tokens — all breakpoints reference these */
+  --toolbar-h:   46px;
+  --toolbox-w:   148px;
+  --tap-target:  44px;    /* minimum touch target height */
+  --field-h:     40px;    /* input / select height */
+  --font-base:   12px;
+  --font-sm:     11px;
+  --font-xs:     10px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Mono', monospace, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ════════════════════════════════════════════
+   TOOLBAR — always full-width, always visible
+   ════════════════════════════════════════════ */
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  height: var(--toolbar-h);
+  min-height: var(--toolbar-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline);
+  flex-shrink: 0;
+  z-index: 20;
+  overflow: hidden;   /* prevent wrapping from expanding the bar */
+}
+
+/* Toolbox toggle — shown only in fallback mode on small screens */
+#toolbox-toggle {
+  display: none;               /* JS / media-query enables it */
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--outline);
+  color: var(--text2);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  flex-shrink: 0;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  transition: border-color .15s, color .15s;
+}
+#toolbox-toggle:active { border-color: var(--secondary); color: var(--secondary); }
+
+#tb-title {
+  font-size: var(--font-sm);
+  color: var(--primary);
+  flex: 1;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.tb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--outline);
+  color: var(--text2);
+  padding: 0 10px;
+  height: var(--tap-target);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: var(--font-xs);
+  font-family: inherit;
+  transition: border-color .15s, color .15s, background .15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tb-btn:active           { opacity: .7; }
+.tb-btn.green            { border-color: var(--green); color: var(--green); }
+.tb-btn.green:active     { background: rgba(0,200,83,.1); }
+
+/* ════════════════════════════════════════════
+   BLOCKLY WORKSPACE
+   ════════════════════════════════════════════ */
+/* flex:1 + min-height:0 fills remaining flex space in the body column.
+   No explicit height needed — height comes from the flex layout. */
+#blocklyDiv { flex:1; min-height:0; width:100%; position:relative; }
+.blocklySvg      { background-color: var(--bg)      !important; }
+.blocklyToolboxDiv { background-color: var(--surface) !important; }
+
+/* ════════════════════════════════════════════
+   FALLBACK EDITOR — hidden until Blockly fails
+   ════════════════════════════════════════════ */
+#fallback {
+  display: none;      /* JS sets to flex */
+  flex: 1;
+  min-height: 0;
+  flex-direction: row;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Overlay backdrop (mobile only) ── */
+#toolbox-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  z-index: 55;
+  touch-action: none;
+}
+#toolbox-overlay.visible { display: block; }
+
+/* ════════════════════════════════════════════
+   TOOLBOX PANEL — sidebar on wide, drawer on narrow
+   ════════════════════════════════════════════ */
+#toolbox-panel {
+  width: var(--toolbox-w);
+  background: var(--surface);
+  border-right: 1px solid var(--outline);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+  padding: 6px;
+  transition: transform .25s cubic-bezier(.4,0,.2,1);
+}
+
+.toolbox-category  { margin-bottom: 4px; border-radius: 8px; overflow: hidden; }
+
+.toolbox-cat-header {
+  padding: 0 10px;
+  height: var(--tap-target);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.toolbox-cat-header:active { opacity: .8; }
+
+.toolbox-cat-blocks { padding: 4px; display: flex; flex-direction: column; gap: 4px; }
+
+.toolbox-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: var(--font-xs);
+  cursor: pointer;
+  border: 1px solid;
+  text-align: center;
+  user-select: none;
+  transition: opacity .15s;
+}
+.toolbox-block:active { opacity: .7; }
+
+/* ════════════════════════════════════════════
+   WORK AREA
+   ════════════════════════════════════════════ */
+#work-area {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px;
+  background: var(--bg);
+}
+
+#hooks-container { display: flex; flex-direction: column; gap: 10px; }
+
+.hook-block {
+  background: var(--surface);
+  border: 1px solid var(--secondary);
+  border-radius: 10px;
+  padding: 12px 12px 12px 12px;
+  position: relative;
+}
+
+.hook-block-title {
+  color: var(--secondary);
+  font-size: var(--font-sm);
+  font-weight: 700;
+  letter-spacing: .5px;
+  margin-bottom: 10px;
+  margin-right: 32px;    /* room for × button */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hook-block-title::before { content: '⚡'; }
+
+.field-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field-row:last-child { margin-bottom: 0; }
+.field-row label { font-size: var(--font-xs); color: var(--text2); }
+
+.field-row input,
+.field-row select {
+  background: var(--surface2);
+  border: 1px solid var(--outline);
+  color: var(--text);
+  padding: 0 8px;
+  height: var(--field-h);
+  border-radius: 6px;
+  font-size: var(--font-sm);
+  font-family: inherit;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field-row input:focus,
+.field-row select:focus { outline: none; border-color: var(--secondary); }
+
+.timing-row { display: flex; gap: 6px; }
+.timing-btn {
+  flex: 1;
+  height: var(--tap-target);
+  border-radius: 6px;
+  border: 1px solid var(--outline);
+  background: transparent;
+  color: var(--text2);
+  font-size: var(--font-xs);
+  font-family: inherit;
+  cursor: pointer;
+}
+.timing-btn.active {
+  border-color: var(--secondary);
+  color: var(--secondary);
+  background: rgba(124,77,255,.12);
+}
+
+.remove-hook-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 4px;
+  line-height: 1;
+}
+.remove-hook-btn:active { color: var(--red); }
+
+/* Drop zone */
+#drop-zone {
+  border: 2px dashed var(--outline);
+  border-radius: 10px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text3);
+  font-size: var(--font-sm);
+  line-height: 1.6;
+}
+
+/* JSON preview */
+#json-preview {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+  font-size: var(--font-xs);
+  color: var(--primary);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 130px;
+  overflow-y: auto;
+  display: none;
+}
+
+/* ════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ════════════════════════════════════════════ */
+
+/* ── Very small phones: 2.5–3.5 inch  (≤ 360 dp) ── */
+@media (max-width: 360px) {
+  :root {
+    --toolbar-h:  42px;
+    --toolbox-w:  80vw;   /* drawer takes 80% of screen width */
+    --tap-target: 42px;
+    --field-h:    40px;
+    --font-base:  11px;
+    --font-sm:    10px;
+    --font-xs:    9px;
+  }
+
+  #toolbar { gap: 2px; padding: 0 4px; }
+  .tb-btn  { padding: 0 7px; font-size: 9px; }
+  #tb-title { font-size: 9px; letter-spacing: .5px; }
+
+  /* Make toolbox a fixed left-side drawer */
+  #toolbox-panel {
+    position: fixed;
+    top: var(--toolbar-h);
+    left: 0;
+    bottom: 0;
+    z-index: 60;
+    transform: translateX(-100%);
+    border-right: 1px solid var(--secondary);
+    box-shadow: 4px 0 20px rgba(0,0,0,.6);
+  }
+  #toolbox-panel.open { transform: translateX(0); }
+
+  /* Show toggle button */
+  body.fallback-active #toolbox-toggle { display: flex; }
+
+  .hook-block { padding: 10px; }
+  #work-area  { padding: 8px; }
+}
+
+/* ── Small phones: 3.5–5 inch  (361–480 dp) ── */
+@media (min-width: 361px) and (max-width: 480px) {
+  :root {
+    --toolbox-w:  75vw;
+    --tap-target: 44px;
+    --field-h:    42px;
+  }
+
+  #toolbox-panel {
+    position: fixed;
+    top: var(--toolbar-h);
+    left: 0;
+    bottom: 0;
+    z-index: 60;
+    transform: translateX(-100%);
+    border-right: 1px solid var(--secondary);
+    box-shadow: 4px 0 20px rgba(0,0,0,.6);
+  }
+  #toolbox-panel.open { transform: translateX(0); }
+
+  body.fallback-active #toolbox-toggle { display: flex; }
+}
+
+/* ── Medium phones: 5–6 inch  (481–540 dp) ── */
+@media (min-width: 481px) and (max-width: 540px) {
+  :root { --toolbox-w: 160px; }
+
+  #toolbox-panel {
+    position: fixed;
+    top: var(--toolbar-h);
+    left: 0;
+    bottom: 0;
+    z-index: 60;
+    transform: translateX(-100%);
+    border-right: 1px solid var(--secondary);
+    box-shadow: 4px 0 20px rgba(0,0,0,.6);
+  }
+  #toolbox-panel.open { transform: translateX(0); }
+
+  body.fallback-active #toolbox-toggle { display: flex; }
+}
+
+/* ── Large phones / phablets: 6–7 inch  (541–720 dp) ── */
+@media (min-width: 541px) and (max-width: 720px) {
+  :root { --toolbox-w: 140px; }
+  /* Panel stays as sidebar — no drawer needed */
+}
+
+/* ── Small tablets: 7–9 inch  (721–900 dp) ── */
+@media (min-width: 721px) and (max-width: 900px) {
+  :root {
+    --toolbox-w:  160px;
+    --tap-target: 46px;
+    --field-h:    44px;
+    --font-base:  13px;
+    --font-sm:    12px;
+    --font-xs:    11px;
+    --toolbar-h:  50px;
+  }
+
+  .toolbox-block  { font-size: 11px; }
+  .hook-block     { padding: 14px; }
+  #work-area      { padding: 12px; }
+}
+
+/* ── Full tablets: 10 inch +  (> 900 dp) ── */
+@media (min-width: 901px) {
+  :root {
+    --toolbox-w:  190px;
+    --tap-target: 48px;
+    --field-h:    46px;
+    --font-base:  14px;
+    --font-sm:    13px;
+    --font-xs:    12px;
+    --toolbar-h:  54px;
+  }
+
+  .toolbox-block  { font-size: 12px; padding: 10px 8px; }
+  .hook-block     { padding: 16px; }
+  #work-area      { padding: 14px; }
+  #hooks-container { gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Toolbox XML for Blockly (hidden) ── -->
+<xml id="toolboxXml" style="display:none">
+
+  <!-- Top-level hook wrappers -->
+  <category name="Hooks" colour="260">
+    <block type="hook_before"></block>
+    <block type="hook_after"></block>
+    <sep gap="8"></sep>
+    <block type="hook_definition"></block>   <!-- legacy -->
+  </category>
+
+  <!-- Actions that terminate the chain (setResult) -->
+  <category name="Return" colour="200">
+    <block type="action_return_bool"></block>
+    <block type="action_return_string"></block>
+    <block type="action_return_int"></block>
+    <block type="action_return_null"></block>
+  </category>
+
+  <!-- Field read/write -->
+  <category name="Fields" colour="65">
+    <block type="set_field"></block>
+    <block type="get_field"></block>
+  </category>
+
+  <!-- Logging and UI feedback -->
+  <category name="Feedback" colour="30">
+    <block type="show_toast"></block>
+    <block type="log_message"></block>
+  </category>
+
+  <!-- Value outputs (connect to VALUE inputs) -->
+  <category name="Values" colour="120">
+    <block type="get_this_object"></block>
+    <block type="return_null"></block>
+    <block type="logic_boolean"></block>
+    <block type="math_number"></block>
+    <block type="text"></block>
+  </category>
+
+</xml>
+
+<!-- ── Toolbar ── -->
+<div id="toolbar">
+  <button id="toolbox-toggle" onclick="toggleToolbox()" title="Toolbox">☰</button>
+  <h3 id="tb-title">⚡ HOOK EDITOR</h3>
+  <button class="tb-btn" onclick="clearAll()">Clear</button>
+  <button class="tb-btn" onclick="togglePreview()">JSON</button>
+  <button class="tb-btn green" onclick="exportJson()">Export</button>
+</div>
+
+<!-- ── Blockly workspace — always visible so Blockly.inject measures real size ── -->
+<div id="blocklyDiv"></div>
+
+<!-- ── Overlay backdrop for mobile drawer ── -->
+<div id="toolbox-overlay" onclick="closeToolbox()"></div>
+
+<!-- ── Fallback two-column editor — shown only when Blockly.js is missing ── -->
+<div id="fallback">
+
+  <!-- Toolbox panel (sidebar on wide screens / drawer on narrow) -->
+  <div id="toolbox-panel">
+    <div class="toolbox-category">
+      <div class="toolbox-cat-header"
+           style="background:rgba(124,77,255,.15);color:#7C4DFF;"
+           onclick="toggleCategory('cat-hooks')">
+        🪝 Hooks
+      </div>
+      <div class="toolbox-cat-blocks" id="cat-hooks">
+        <div class="toolbox-block"
+             style="border-color:#7C4DFF;color:#7C4DFF;background:rgba(124,77,255,.1);"
+             onclick="addHookAndClose()">+ Hook</div>
+      </div>
+    </div>
+    <div class="toolbox-category">
+      <div class="toolbox-cat-header"
+           style="background:rgba(0,229,255,.12);color:#00E5FF;"
+           onclick="toggleCategory('cat-actions')">
+        ↩ Actions
+      </div>
+      <div class="toolbox-cat-blocks" id="cat-actions">
+        <div class="toolbox-block" style="border-color:#00E5FF;color:#00E5FF;background:rgba(0,229,255,.08);" onclick="addQuickAndClose('return_bool_true')">→ true</div>
+        <div class="toolbox-block" style="border-color:#00E5FF;color:#00E5FF;background:rgba(0,229,255,.08);" onclick="addQuickAndClose('return_bool_false')">→ false</div>
+        <div class="toolbox-block" style="border-color:#00E5FF;color:#00E5FF;background:rgba(0,229,255,.08);" onclick="addQuickAndClose('return_string')">→ string</div>
+        <div class="toolbox-block" style="border-color:#00E5FF;color:#00E5FF;background:rgba(0,229,255,.08);" onclick="addQuickAndClose('return_int')">→ int</div>
+        <div class="toolbox-block" style="border-color:#00E5FF;color:#00E5FF;background:rgba(0,229,255,.08);" onclick="addQuickAndClose('return_null')">→ null</div>
+        <div class="toolbox-block" style="border-color:#00C853;color:#00C853;background:rgba(0,200,83,.08);"  onclick="addQuickAndClose('log')">📋 log</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Work area -->
+  <div id="work-area">
+    <div id="hooks-container">
+      <div id="drop-zone">Tap ☰ to open the toolbox and add blocks</div>
+    </div>
+    <div id="json-preview"></div>
+  </div>
+</div>
+
+<!--
+  ════════════════════════════════════════════════════════════════
+  OFFLINE BLOCKLY SETUP
+  For the full visual Blockly experience, download from:
+    https://github.com/google/blockly/releases
+  and place these files in app/src/main/assets/blockly/ :
+    • blockly_compressed.js
+    • blocks_compressed.js
+    • en.js (or msg/js/en.js)
+    • media/   (copy from the same Blockly npm release — sprites, cursors, etc.)
+  The fallback editor above works without them.
+  ════════════════════════════════════════════════════════════════
+-->
+<script src="blockly_compressed.js"></script>
+<script src="blocks_compressed.js"></script>
+<script src="en.js"></script>
+<script src="custom_blocks.js"></script>
+
+<script>
+// ── URL params ────────────────────────────────────────────────────────────────
+var params   = new URLSearchParams(window.location.search);
+var PKG      = params.get('package') || '';
+var PATCH_ID = params.get('patchId') || 'new';
+var isDark   = params.get('dark') !== 'false';
+
+// ── Viewport height sync ──────────────────────────────────────────────────────
+// Belt-and-suspenders: force html/body to window.innerHeight immediately so
+// the flex layout works even if the CSS 100vh calculation hasn't committed yet.
+// Also re-syncs when the soft keyboard resizes the visual viewport.
+(function syncViewportHeight() {
+  var h = window.innerHeight + 'px';
+  document.documentElement.style.height = h;
+  document.body.style.height            = h;
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function() {
+      var vh = window.visualViewport.height + 'px';
+      document.documentElement.style.height = vh;
+      document.body.style.height            = vh;
+    });
+  }
+})();
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+if (!isDark) {
+  document.documentElement.style.setProperty('--bg',       '#F0F2F8');
+  document.documentElement.style.setProperty('--surface',  '#FFFFFF');
+  document.documentElement.style.setProperty('--surface2', '#E8ECF5');
+  document.documentElement.style.setProperty('--outline',  '#C0C6D8');
+  document.documentElement.style.setProperty('--text',     '#1A1E2E');
+  document.documentElement.style.setProperty('--text2',    '#505878');
+  document.documentElement.style.setProperty('--text3',    '#8E93A8');
+  document.documentElement.style.setProperty('--primary',  '#007A99');
+  document.documentElement.style.setProperty('--secondary','#5C35C0');
+}
+
+// ── Global state ──────────────────────────────────────────────────────────────
+var workspace      = null;
+var usingBlockly   = false;
+var hookCounter    = 0;
+var hooks          = [];
+var previewVisible = false;
+var toolboxOpen    = false;
+
+function isDrawerMode() { return window.innerWidth <= 540; }
+
+// Close drawer automatically when screen becomes wide enough
+window.addEventListener('resize', function() {
+  if (!isDrawerMode() && toolboxOpen) closeToolbox();
+});
+
+// ── Drawer toolbox ────────────────────────────────────────────────────────────
+function toggleToolbox() { toolboxOpen ? closeToolbox() : openToolbox(); }
+
+function openToolbox() {
+  document.getElementById('toolbox-panel').classList.add('open');
+  document.getElementById('toolbox-overlay').classList.add('visible');
+  toolboxOpen = true;
+}
+
+function closeToolbox() {
+  document.getElementById('toolbox-panel').classList.remove('open');
+  document.getElementById('toolbox-overlay').classList.remove('visible');
+  toolboxOpen = false;
+}
+
+function addHookAndClose() {
+  addHook();
+  if (isDrawerMode()) closeToolbox();
+}
+
+function addQuickAndClose(type) {
+  addQuickHookAction(type);
+  if (isDrawerMode()) closeToolbox();
+}
+
+// ── Category toggle ───────────────────────────────────────────────────────────
+function toggleCategory(id) {
+  var el = document.getElementById(id);
+  el.style.display = (el.style.display === 'none') ? '' : 'none';
+}
+
+// ── Quick action from toolbox ─────────────────────────────────────────────────
+function addQuickHookAction(type) {
+  if (hooks.length === 0) addHook();
+  var h = hooks[hooks.length - 1];
+  if (!h) return;
+  switch (type) {
+    case 'return_bool_true':  h.action = {type:'return', returnType:'boolean', value:true};  break;
+    case 'return_bool_false': h.action = {type:'return', returnType:'boolean', value:false}; break;
+    case 'return_string':     h.action = {type:'return', returnType:'string',  value:''};    break;
+    case 'return_int':        h.action = {type:'return', returnType:'int',     value:0};     break;
+    case 'return_null':       h.action = {type:'return', returnType:'void',    value:null};  break;
+    case 'log':               h.action = {type:'log',    message:''};                        break;
+  }
+  var sel = document.getElementById('action_' + h.id);
+  if (sel) {
+    var typeMap = {
+      'return_bool_true':'return_bool', 'return_bool_false':'return_bool',
+      'return_string':'return_string',  'return_int':'return_int',
+      'return_null':'return_null',      'log':'log'
+    };
+    sel.value = typeMap[type] || 'return_bool';
+    updateActionType(h.id, sel.value);
+  }
+  updatePreview();
+}
+
+// ── Add hook block ────────────────────────────────────────────────────────────
+function addHook() {
+  hookCounter++;
+  var id = 'hook_' + hookCounter;
+  var h = {
+    id: id, targetClass: '', targetMethod: '', paramTypes: [],
+    hookBefore: true, action: {type:'return', returnType:'boolean', value:true}
+  };
+  hooks.push(h);
+
+  var dz = document.getElementById('drop-zone');
+  if (dz) dz.remove();
+
+  var container = document.getElementById('hooks-container');
+  var div = document.createElement('div');
+  div.className = 'hook-block';
+  div.id = 'block_' + id;
+  div.innerHTML =
+    '<button class="remove-hook-btn" onclick="removeHook(\'' + id + '\')" title="Remove">✕</button>' +
+    '<div class="hook-block-title">Hook #' + hookCounter + '</div>' +
+    '<div class="field-row"><label>Class</label>' +
+      '<input type="text" placeholder="com.example.ClassName" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"' +
+      ' oninput="updateHookField(\'' + id + '\',\'targetClass\',this.value)"></div>' +
+    '<div class="field-row"><label>Method</label>' +
+      '<input type="text" placeholder="methodName" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"' +
+      ' oninput="updateHookField(\'' + id + '\',\'targetMethod\',this.value)"></div>' +
+    '<div class="field-row"><label>Params (comma-separated)</label>' +
+      '<input type="text" placeholder="java.lang.String, int" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"' +
+      ' oninput="updateHookField(\'' + id + '\',\'paramTypes\',this.value.split(\',\').map(function(s){return s.trim();}).filter(Boolean))"></div>' +
+    '<div class="field-row"><label>Timing</label><div class="timing-row">' +
+      '<button class="timing-btn active" id="before_' + id + '" onclick="setTiming(\'' + id + '\',true)">Before</button>' +
+      '<button class="timing-btn"        id="after_'  + id + '" onclick="setTiming(\'' + id + '\',false)">After</button>' +
+    '</div></div>' +
+    '<div class="field-row"><label>Action</label>' +
+      '<select id="action_' + id + '" onchange="updateActionType(\'' + id + '\',this.value)">' +
+        '<option value="return_bool">Return Boolean</option>' +
+        '<option value="return_string">Return String</option>' +
+        '<option value="return_int">Return Int</option>' +
+        '<option value="return_null">Return Null</option>' +
+        '<option value="log">Log</option>' +
+      '</select></div>' +
+    '<div id="action_value_' + id + '">' + renderActionValue(id, 'return_bool') + '</div>';
+  container.appendChild(div);
+  updatePreview();
+}
+
+function renderActionValue(id, type) {
+  switch (type) {
+    case 'return_bool':
+      return '<div class="field-row"><label>Value</label>' +
+             '<select onchange="updateHookAction(\'' + id + '\',\'value\',this.value===\'true\')">' +
+             '<option value="true">true</option><option value="false">false</option></select></div>';
+    case 'return_string':
+      return '<div class="field-row"><label>Value</label>' +
+             '<input type="text" placeholder="return value" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"' +
+             ' oninput="updateHookAction(\'' + id + '\',\'value\',this.value)"></div>';
+    case 'return_int':
+      return '<div class="field-row"><label>Value</label>' +
+             '<input type="number" value="0" oninput="updateHookAction(\'' + id + '\',\'value\',parseInt(this.value)||0)"></div>';
+    case 'log':
+      return '<div class="field-row"><label>Message</label>' +
+             '<input type="text" placeholder="log message" autocomplete="off" autocorrect="off"' +
+             ' oninput="updateHookAction(\'' + id + '\',\'message\',this.value)"></div>';
+    default: return '';
+  }
+}
+
+function updateActionType(id, type) {
+  var h = hooks.find(function(x){ return x.id === id; });
+  if (!h) return;
+  switch (type) {
+    case 'return_bool':   h.action = {type:'return',returnType:'boolean',value:true}; break;
+    case 'return_string': h.action = {type:'return',returnType:'string', value:''};  break;
+    case 'return_int':    h.action = {type:'return',returnType:'int',    value:0};   break;
+    case 'return_null':   h.action = {type:'return',returnType:'void',   value:null};break;
+    case 'log':           h.action = {type:'log',   message:''};                     break;
+  }
+  var valueDiv = document.getElementById('action_value_' + id);
+  if (valueDiv) valueDiv.innerHTML = renderActionValue(id, type);
+  updatePreview();
+}
+
+function updateHookField(id, field, value) {
+  var h = hooks.find(function(x){ return x.id === id; });
+  if (h) { h[field] = value; updatePreview(); }
+}
+
+function updateHookAction(id, field, value) {
+  var h = hooks.find(function(x){ return x.id === id; });
+  if (h) { h.action[field] = value; updatePreview(); }
+}
+
+function setTiming(id, before) {
+  var h = hooks.find(function(x){ return x.id === id; });
+  if (h) h.hookBefore = before;
+  var bb = document.getElementById('before_' + id);
+  var ab = document.getElementById('after_'  + id);
+  if (bb) bb.className = 'timing-btn' + (before  ? ' active' : '');
+  if (ab) ab.className = 'timing-btn' + (!before ? ' active' : '');
+  updatePreview();
+}
+
+function removeHook(id) {
+  hooks = hooks.filter(function(x){ return x.id !== id; });
+  var el = document.getElementById('block_' + id);
+  if (el) el.remove();
+  if (hooks.length === 0) {
+    var c = document.getElementById('hooks-container');
+    var dz = document.createElement('div');
+    dz.id = 'drop-zone';
+    dz.textContent = 'Tap ☰ to open the toolbox and add blocks';
+    c.appendChild(dz);
+  }
+  updatePreview();
+}
+
+// ── AST builder ───────────────────────────────────────────────────────────────
+function buildAst() {
+  if (usingBlockly && workspace) return buildAstFromBlockly();
+  return buildAstFromFallback();
+}
+
+function buildAstFromFallback() {
+  var hookDefs = hooks
+    .filter(function(h){ return h.targetClass && h.targetMethod; })
+    .map(function(h){
+      return {
+        'class': h.targetClass, method: h.targetMethod,
+        params: h.paramTypes || [], hookBefore: h.hookBefore, actions: [h.action]
+      };
+    });
+  return { version: 1, package: PKG, hooks: hookDefs };
+}
+
+function buildAstFromBlockly() {
+  // Collect all hook-wrapper block types (new + legacy)
+  var hookBlocks = [].concat(
+    workspace.getBlocksByType('hook_before',     false),
+    workspace.getBlocksByType('hook_after',      false),
+    workspace.getBlocksByType('hook_definition', false)
+  );
+  var hookDefs = hookBlocks.map(hookBlockToAst);
+  return { version: 1, package: PKG, hooks: hookDefs };
+}
+
+/** Convert a hook wrapper block to a hook-definition AST object. */
+function hookBlockToAst(block) {
+  var targetClass  = block.getFieldValue('CLASS')  || '';
+  var targetMethod = block.getFieldValue('METHOD') || '';
+  var rawParams    = block.getFieldValue('PARAMS')  || '';
+  var params = rawParams.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+
+  var hookBefore;
+  if      (block.type === 'hook_before')     hookBefore = true;
+  else if (block.type === 'hook_after')      hookBefore = false;
+  else /* hook_definition (legacy) */        hookBefore = block.getFieldValue('TIMING') !== 'after';
+
+  var actions = [];
+  var ab = block.getInputTargetBlock('ACTIONS');
+  while (ab) { actions.push(blockToAction(ab)); ab = ab.getNextBlock(); }
+
+  return { 'class': targetClass, method: targetMethod, params: params,
+           hookBefore: hookBefore, actions: actions };
+}
+
+/** Convert a statement block inside a hook to an action AST node. */
+function blockToAction(block) {
+  switch (block.type) {
+    // ── Return actions ────────────────────────────────────────────────────
+    case 'action_return_bool':
+      return { type:'return', returnType:'boolean', value: block.getFieldValue('VALUE') === 'TRUE' };
+    case 'action_return_string':
+      return { type:'return', returnType:'string',  value: block.getFieldValue('VALUE') || '' };
+    case 'action_return_int':
+      return { type:'return', returnType:'int',     value: parseInt(block.getFieldValue('VALUE') || '0', 10) };
+    case 'action_return_null':
+      return { type:'return', returnType:'void',    value: null };
+
+    // ── Field manipulation ────────────────────────────────────────────────
+    case 'set_field': {
+      var fieldName   = block.getFieldValue('FIELD') || '';
+      var valueBlock  = block.getInputTargetBlock('VALUE');
+      return { type:'setField', field: fieldName, value: blockToValue(valueBlock) };
+    }
+
+    // ── Feedback ──────────────────────────────────────────────────────────
+    case 'show_toast':
+      return { type:'showToast', message: block.getFieldValue('MESSAGE') || '' };
+    case 'log_message':
+    case 'action_log':
+      return { type:'log', message: block.getFieldValue('MESSAGE') || '' };
+
+    default:
+      return { type:'unknown' };
+  }
+}
+
+/**
+ * Convert a VALUE-output block to an AST value node.
+ *
+ * Primitives are returned as JSON primitives so the existing Kotlin parser
+ * handles them unchanged.  Special Xposed references become objects with a
+ * "type" discriminator that the new ValueNode parser understands.
+ */
+function blockToValue(block) {
+  if (!block) return null;
+  switch (block.type) {
+    case 'return_null':      return null;
+    case 'get_this_object':  return { type: 'thisObject' };
+    case 'get_field':        return { type: 'getField', field: block.getFieldValue('FIELD') || '' };
+    case 'logic_boolean':    return block.getFieldValue('BOOL') === 'TRUE';
+    case 'math_number':      return parseFloat(block.getFieldValue('NUM') || '0');
+    case 'text':             return block.getFieldValue('TEXT') || '';
+    default:                 return null;
+  }
+}
+
+// ── Export ────────────────────────────────────────────────────────────────────
+function exportJson() {
+  var json = JSON.stringify(buildAst(), null, 2);
+  if (typeof Android !== 'undefined') {
+    Android.receiveJson(json);
+  } else {
+    previewVisible = true;
+    var el = document.getElementById('json-preview');
+    el.textContent = json;
+    el.style.display = 'block';
+  }
+}
+
+function togglePreview() {
+  previewVisible = !previewVisible;
+  var el = document.getElementById('json-preview');
+  if (previewVisible) { el.textContent = JSON.stringify(buildAst(), null, 2); el.style.display = 'block'; }
+  else { el.style.display = 'none'; }
+}
+
+function updatePreview() {
+  if (previewVisible) {
+    document.getElementById('json-preview').textContent = JSON.stringify(buildAst(), null, 2);
+  }
+}
+
+function clearAll() {
+  if (usingBlockly && workspace) {
+    workspace.clear();
+  } else {
+    hooks = []; hookCounter = 0;
+    document.getElementById('hooks-container').innerHTML =
+      '<div id="drop-zone">Tap ☰ to open the toolbox and add blocks</div>';
+    updatePreview();
+  }
+}
+
+// ── Blockly resize helper ─────────────────────────────────────────────────────
+function bumpBlocklySize() {
+  if (!usingBlockly || !workspace) return;
+  try {
+    // workspace.resize() is the v9+ API; Blockly.svgResize() is the legacy API.
+    // Try both so the correct one runs regardless of the Blockly build used.
+    if (typeof workspace.resize === 'function') {
+      workspace.resize();
+    }
+    if (typeof Blockly !== 'undefined' && typeof Blockly.svgResize === 'function') {
+      Blockly.svgResize(workspace);
+    }
+  } catch (e) {
+    console.log('ModelTop:Blockly bumpBlocklySize error: ' + e);
+  }
+}
+
+// ── Blockly init ──────────────────────────────────────────────────────────────
+var _initRetries = 0;
+
+function tryInitBlockly() {
+  if (typeof Blockly === 'undefined') { showFallback('Blockly undefined'); return; }
+
+  // Core blocks that must be registered before inject.
+  // New blocks (hook_before, set_field, etc.) are checked via the same guard.
+  var required = [
+    'hook_definition', 'hook_before', 'hook_after',
+    'action_return_bool', 'action_return_string', 'action_return_int', 'action_return_null',
+    'get_field', 'set_field', 'show_toast', 'log_message',
+    'return_null', 'get_this_object', 'action_log'
+  ];
+  if (!required.every(function(t){ return !!Blockly.Blocks[t]; })) {
+    showFallback('missing blocks: ' + required.filter(function(t){return !Blockly.Blocks[t];})); return;
+  }
+
+  // Guard: if the container has no dimensions yet (Compose hasn't finished its
+  // layout pass), Blockly.inject creates a 0×0 SVG that bumpBlocklySize cannot
+  // fix after the fact.  Retry for up to ~1 second before giving up.
+  var div = document.getElementById('blocklyDiv');
+  if (!div || div.offsetWidth === 0 || div.offsetHeight === 0) {
+    _initRetries++;
+    if (_initRetries > 20) {
+      console.log('ModelTop:Blockly inject aborted — blocklyDiv never got dimensions, falling back');
+      showFallback('div 0x0 after 20 retries');
+      return;
+    }
+    console.log('ModelTop:Blockly div is ' + (div ? div.offsetWidth + 'x' + div.offsetHeight : 'null') + ', retry #' + _initRetries);
+    setTimeout(tryInitBlockly, 50);
+    return;
+  }
+
+  console.log('ModelTop:Blockly injecting into ' + div.offsetWidth + 'x' + div.offsetHeight + ' container');
+
+  var config = {
+    toolbox:    document.getElementById('toolboxXml'),
+    media:      'media/',
+    trashcan:   true,
+    scrollbars: true,
+    sounds:     false,
+    zoom:       { controls:true, wheel:true, startScale:1.0, maxScale:3, minScale:0.3 },
+    grid:       { spacing:20, length:3, snap:true, colour: isDark ? '#1A1A24' : '#E0E4EE' }
+  };
+
+  try {
+    workspace    = Blockly.inject('blocklyDiv', config);
+    usingBlockly = true;
+    console.log('ModelTop:Blockly workspace injected ✓');
+
+    bumpBlocklySize();
+    window.addEventListener('resize', bumpBlocklySize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', bumpBlocklySize);
+    requestAnimationFrame(bumpBlocklySize);
+    setTimeout(bumpBlocklySize, 300);
+    setTimeout(bumpBlocklySize, 700);   // covers slow layout passes on 2.5-inch devices
+
+    // ResizeObserver fires whenever the div's pixel size changes — this handles
+    // the case where the Compose BottomAppBar animates in after inject and
+    // changes the WebView's height without triggering a window resize event.
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(bumpBlocklySize).observe(div);
+    }
+  } catch (e) {
+    console.log('ModelTop:Blockly inject failed: ' + e);
+    showFallback('inject exception: ' + e);
+  }
+}
+
+function showFallback(reason) {
+  console.log('ModelTop:Blockly fallback activated — ' + (reason || 'unknown'));
+  document.getElementById('blocklyDiv').style.display = 'none';
+  document.getElementById('fallback').style.display   = 'flex';
+  document.body.classList.add('fallback-active');
+  // Update drop-zone hint to reflect drawer UI
+  var dz = document.getElementById('drop-zone');
+  if (dz && !isDrawerMode()) dz.textContent = 'Tap a block in the toolbox on the left to add it here';
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+// Use DOMContentLoaded (not 'load') so we don't wait for media/ sprite images.
+// tryInitBlockly itself will retry if blocklyDiv is still 0×0 at that point.
+window.addEventListener('DOMContentLoaded', tryInitBlockly);
+</script>
+</body>
+</html>

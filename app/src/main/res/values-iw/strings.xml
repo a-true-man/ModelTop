@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ModelTop</string>
+
+    <!-- ניווט תחתון -->
+    <string name="tab_dashboard">לוח בקרה</string>
+    <string name="tab_apps">אפליקציות</string>
+    <string name="tab_store">חנות</string>
+    <string name="tab_manager">מנהל</string>
+
+    <!-- פעולות נפוצות -->
+    <string name="btn_save">שמור</string>
+    <string name="btn_cancel">ביטול</string>
+    <string name="btn_delete">מחק</string>
+    <string name="btn_share">שתף</string>
+    <string name="btn_apply">החל</string>
+    <string name="btn_add">הוסף</string>
+    <string name="btn_refresh">רענן</string>
+    <string name="btn_retry">נסה שוב</string>
+    <string name="btn_close">סגור</string>
+    <string name="btn_save_draft">טיוטה</string>
+    <string name="btn_generate">צור</string>
+    <string name="btn_back">חזור</string>
+
+    <!-- תוויות נפוצות -->
+    <string name="status_ok">תקין</string>
+    <string name="status_missing">חסר</string>
+    <string name="status_active">פעיל</string>
+    <string name="status_disabled">מושבת</string>
+    <string name="status_version_mismatch">אי-התאמת גרסה</string>
+    <string name="label_model">דגם</string>
+    <string name="label_android">אנדרואיד</string>
+    <string name="label_api">API</string>
+    <string name="label_version">גרסה %s</string>
+    <string name="label_date">תאריך</string>
+    <string name="label_developer">מפתח</string>
+    <string name="label_type">סוג</string>
+    <string name="label_target">יעד</string>
+    <string name="loading_generic">טוען…</string>
+
+    <!-- לוח בקרה -->
+    <string name="dashboard_title">ModelTop</string>
+    <string name="dashboard_system_ready">המערכת מוכנה</string>
+    <string name="dashboard_setup_required">נדרשת הגדרה</string>
+    <string name="dashboard_system_ready_detail">זוהה Root ו-LSPosed. כל הפונקציות זמינות.</string>
+    <string name="dashboard_setup_required_detail">Root או LSPosed לא זוהו. חלק מהפונקציות נעולות.</string>
+    <string name="section_dependencies">תלויות</string>
+    <string name="section_device_info">מידע על המכשיר</string>
+    <string name="section_gemini_api">מפתח API של Gemini</string>
+    <string name="dep_root">גישת Root</string>
+    <string name="dep_lsposed">מסגרת LSPosed</string>
+    <string name="dep_module_active">מודול פעיל</string>
+    <string name="dep_module_hint">הפעל את ModelTop במנהל LSPosed</string>
+    <string name="gemini_placeholder">AIza…</string>
+    <string name="gemini_hint">משמש לתרגום AI של שמות מחלקות ומתודות בעורך LSPosed.</string>
+    <string name="nav_app_editor">עורך אפליקציות</string>
+    <string name="nav_app_editor_sub">בחר אפליקציה ליצירת תיקוני RRO או LSPosed</string>
+    <string name="nav_store">חנות תיקונים</string>
+    <string name="nav_store_sub">עיין והתקן תיקוני קהילה מ-GitHub</string>
+    <string name="nav_manager">מודלים מותקנים</string>
+    <string name="nav_manager_sub">נהל, הפעל/כבה והצל תיקונים מותקנים</string>
+    <string name="root_warning">נדרשת גישת Root לשימוש בעורך האפליקציות, החנות והמנהל. אנא התקן Magisk או KernelSU.</string>
+
+    <!-- מסנני רשימת אפליקציות -->
+    <string name="filter_user_apps">אפליקציות משתמש</string>
+    <string name="filter_system_apps">אפליקציות מערכת</string>
+    <string name="filter_all_apps">כל האפליקציות</string>
+    <string name="search_apps_hint">חיפוש אפליקציות…</string>
+    <string name="apps_loading">טוען אפליקציות…</string>
+    <string name="apps_empty_title">לא נמצאו אפליקציות</string>
+    <string name="apps_empty_sub">נסה חיפוש או סינון אחר</string>
+
+    <!-- תפריט פעולות אפליקציה -->
+    <string name="action_edit_rro">עריכת RRO</string>
+    <string name="action_edit_rro_sub">עקוף משאבים: צבעים, מחרוזות, ערכים בוליאניים</string>
+    <string name="action_edit_lsposed_simple">עריכת מודל LSPosed (פשוט)</string>
+    <string name="action_edit_lsposed_simple_sub">הוקינג מתודות עם פעולות ערך החזרה מובנות</string>
+    <string name="action_edit_lsposed_advanced">עריכת מודל LSPosed (מתקדם)</string>
+    <string name="action_edit_lsposed_advanced_sub">עורך Blockly חזותי ללוגיקה מורכבת</string>
+    <string name="action_search_store">חיפוש תיקון בחנות</string>
+    <string name="action_search_store_sub">מצא תיקוני קהילה לאפליקציה זו</string>
+
+    <!-- עורך RRO -->
+    <string name="rro_editor_title">עורך RRO — %s</string>
+    <string name="rro_add_override">הוסף עקיפה</string>
+    <string name="rro_overrides_count">%d עקיפות</string>
+    <string name="rro_empty_title">אין עקיפות עדיין</string>
+    <string name="rro_empty_sub">הקש \'הוסף עקיפה\' להתחיל</string>
+    <string name="rro_add_dialog_title">הוסף עקיפת משאב</string>
+    <string name="rro_field_resource_name">שם המשאב</string>
+    <string name="rro_field_resource_name_hint">לדוגמה: show_ads_banner</string>
+    <string name="rro_field_type">סוג</string>
+    <string name="rro_field_value">ערך</string>
+    <string name="rro_field_visibility">נראות</string>
+    <string name="rro_field_dimen_hint">לדוגמה: 16dp, 8sp, 2px</string>
+
+    <!-- עורך LSPosed -->
+    <string name="lsposed_editor_title">עורך LSPosed — %s</string>
+    <string name="lsposed_add_hook">הוסף הוק</string>
+    <string name="lsposed_hooks_count">%d הוקים</string>
+    <string name="lsposed_empty_title">לא הוגדרו הוקים</string>
+    <string name="lsposed_empty_sub">הקש \'הוסף הוק\' להתחיל</string>
+    <string name="lsposed_add_hook_title">הוסף הוק LSPosed</string>
+    <string name="lsposed_target_class">מחלקת יעד</string>
+    <string name="lsposed_target_class_hint">com.example.ClassName</string>
+    <string name="lsposed_method_name">שם מתודה</string>
+    <string name="lsposed_param_types">סוגי פרמטרים (מופרדים בפסיק, אופציונלי)</string>
+    <string name="lsposed_param_types_hint">java.lang.String, int</string>
+    <string name="lsposed_timing">הוק:</string>
+    <string name="lsposed_timing_before">לפני</string>
+    <string name="lsposed_timing_after">אחרי</string>
+    <string name="lsposed_action">פעולה</string>
+    <string name="lsposed_return_value">ערך החזרה</string>
+    <string name="lsposed_action_return_true">החזר True</string>
+    <string name="lsposed_action_return_false">החזר False</string>
+    <string name="lsposed_action_return_string">החזר מחרוזת</string>
+    <string name="lsposed_action_return_int">החזר מספר שלם</string>
+    <string name="lsposed_action_return_null">החזר Null</string>
+    <string name="lsposed_long_press_hint">לחיצה ארוכה על שם המחלקה/מתודה לשאלת Gemini AI</string>
+    <string name="lsposed_add_hook_btn">הוסף הוק</string>
+    <string name="gemini_dialog_title">Gemini AI</string>
+    <string name="gemini_no_key">לא הוגדר מפתח API של Gemini. שמור אחד בלוח הבקרה.</string>
+    <string name="gemini_error">שגיאת Gemini: %s</string>
+    <string name="gemini_failed">Gemini נכשל: %s</string>
+
+    <!-- תיבת שמירת תיקון -->
+    <string name="save_patch_title">שמור תיקון</string>
+    <string name="save_patch_name">שם התיקון</string>
+    <string name="save_developer_name">שם המפתח</string>
+    <string name="save_description">תיאור</string>
+
+    <!-- עורך Blockly -->
+    <string name="blockly_title">עורך Blockly</string>
+    <string name="blockly_export_first">ייצא את הלוגיקה תחילה</string>
+    <string name="blockly_saved">תיקון Blockly נשמר</string>
+    <string name="blockly_applied">תיקון Blockly הוחל. הפעל מחדש להפעלה.</string>
+    <string name="blockly_export_btn">ייצוא JSON</string>
+
+    <!-- חנות תיקונים -->
+    <string name="store_title">חנות תיקונים</string>
+    <string name="search_patches_hint">חיפוש תיקונים…</string>
+    <string name="filter_all_patches">כל התיקונים</string>
+    <string name="filter_for_my_apps">לאפליקציות שלי</string>
+    <string name="store_empty_title">לא נמצאו תיקונים</string>
+    <string name="store_empty_sub">נסה לשנות את הסינון או מונח החיפוש</string>
+    <string name="store_error_title">טעינת החנות נכשלה</string>
+    <string name="store_loading">טוען חנות…</string>
+    <string name="store_install_btn">הורד והתקן</string>
+    <string name="store_downloading">מוריד ומתקין…</string>
+    <string name="store_app_installed_badge">אפליקציה מותקנת</string>
+    <string name="store_patches_count">%d תיקון</string>
+    <string name="store_patches_count_plural">%d תיקונים</string>
+
+    <!-- מנהל מותקנים -->
+    <string name="manager_title">מודלים מותקנים</string>
+    <string name="manager_mismatch_banner">%d תיקונים מושהים — אפליקציית היעד עודכנה.</string>
+    <string name="manager_rescue_zip">ZIP הצלה</string>
+    <string name="manager_loading">טוען תיקונים…</string>
+    <string name="manager_empty_title">לא הותקנו תיקונים</string>
+    <string name="manager_empty_sub">צור תיקונים בעורך האפליקציות או הורד מהחנות</string>
+    <string name="manager_delete_title">מחק תיקון</string>
+    <string name="manager_delete_msg">למחוק את \"%s\"? פעולה זו גם תשבית אותו במערכת.</string>
+    <string name="manager_rescue_title">צור ZIP הצלה</string>
+    <string name="manager_rescue_msg">פעולה זו תיצור ZIP מהביזק TWRP/OrangeFox שמשבית את כל תיקוני ModelTop. השתמש בזה אם תיקון גורם ללולאת אתחול.\n\nה-ZIP יישמר ב-Downloads/ModelTop/.</string>
+    <string name="manager_version_mismatch_detail">אפליקציית היעד עודכנה מאז נוצר התיקון. אמת תאימות לפני הפעלה מחדש.</string>
+    <string name="manager_patches_count">%d תיקונים</string>
+
+    <!-- הודעות Snackbar -->
+    <string name="snack_draft_saved">טיוטה נשמרה</string>
+    <string name="snack_rro_applied">RRO הוחל</string>
+    <string name="snack_lsposed_synced">תיקון LSPosed סונכרן. הפעל מחדש להחלה.</string>
+    <string name="snack_patch_enabled">התיקון הופעל</string>
+    <string name="snack_patch_disabled">התיקון הושבת</string>
+    <string name="snack_patch_deleted">התיקון נמחק</string>
+    <string name="snack_export_failed">ייצוא נכשל</string>
+    <string name="snack_download_failed">ההורדה נכשלה: %s</string>
+    <string name="snack_patch_installed">הותקן</string>
+    <string name="snack_blockly_export_first">ייצא את הלוגיקה תחילה</string>
+    <string name="snack_blockly_saved">תיקון Blockly נשמר</string>
+    <string name="snack_blockly_applied">תיקון Blockly הוחל. הפעל מחדש להפעלה.</string>
+</resources>

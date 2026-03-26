@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ModelTop</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_apps">Apps</string>
+    <string name="tab_store">Store</string>
+    <string name="tab_manager">Manager</string>
+
+    <!-- Common actions -->
+    <string name="btn_save">Save</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_share">Share</string>
+    <string name="btn_apply">Apply</string>
+    <string name="btn_add">Add</string>
+    <string name="btn_refresh">Refresh</string>
+    <string name="btn_retry">Retry</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_save_draft">Draft</string>
+    <string name="btn_generate">Generate</string>
+    <string name="btn_back">Back</string>
+
+    <!-- Common labels -->
+    <string name="status_ok">OK</string>
+    <string name="status_missing">MISSING</string>
+    <string name="status_active">Active</string>
+    <string name="status_disabled">Disabled</string>
+    <string name="status_version_mismatch">Version Mismatch</string>
+    <string name="label_model">Model</string>
+    <string name="label_android">Android</string>
+    <string name="label_api">API</string>
+    <string name="label_version">v%s</string>
+    <string name="label_date">Date</string>
+    <string name="label_developer">Developer</string>
+    <string name="label_type">Type</string>
+    <string name="label_target">Target</string>
+    <string name="loading_generic">Loading…</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">ModelTop</string>
+    <string name="dashboard_system_ready">System Ready</string>
+    <string name="dashboard_setup_required">Setup Required</string>
+    <string name="dashboard_system_ready_detail">Root &amp; LSPosed detected. All features available.</string>
+    <string name="dashboard_setup_required_detail">Root or LSPosed not detected. Some features are locked.</string>
+    <string name="section_dependencies">Dependencies</string>
+    <string name="section_device_info">Device Info</string>
+    <string name="section_gemini_api">Gemini API Key</string>
+    <string name="dep_root">Root Access</string>
+    <string name="dep_lsposed">LSPosed Framework</string>
+    <string name="dep_module_active">Module Active</string>
+    <string name="dep_module_hint">Enable ModelTop in LSPosed Manager</string>
+    <string name="gemini_placeholder">AIza…</string>
+    <string name="gemini_hint">Used for AI translation of class/method names in the LSPosed editor.</string>
+    <string name="nav_app_editor">App Editor</string>
+    <string name="nav_app_editor_sub">Select an app to create RRO or LSPosed patches</string>
+    <string name="nav_store">Patch Store</string>
+    <string name="nav_store_sub">Browse &amp; install community patches from GitHub</string>
+    <string name="nav_manager">Installed Models</string>
+    <string name="nav_manager_sub">Manage, toggle &amp; rescue installed patches</string>
+    <string name="root_warning">Root access is required to use App Editor, Store, and Manager. Please install Magisk or KernelSU.</string>
+
+    <!-- App list filters -->
+    <string name="filter_user_apps">User Apps</string>
+    <string name="filter_system_apps">System Apps</string>
+    <string name="filter_all_apps">All Apps</string>
+    <string name="search_apps_hint">Search apps…</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_empty_title">No apps found</string>
+    <string name="apps_empty_sub">Try a different search or filter</string>
+
+    <!-- App action sheet -->
+    <string name="action_edit_rro">Edit RRO</string>
+    <string name="action_edit_rro_sub">Override resources: colors, strings, booleans</string>
+    <string name="action_edit_lsposed_simple">Edit LSPosed Model (Simple)</string>
+    <string name="action_edit_lsposed_simple_sub">Hook methods with built-in return value actions</string>
+    <string name="action_edit_lsposed_advanced">Edit LSPosed Model (Advanced)</string>
+    <string name="action_edit_lsposed_advanced_sub">Visual Blockly editor for complex logic</string>
+    <string name="action_search_store">Search Patch in Store</string>
+    <string name="action_search_store_sub">Find community patches for this app</string>
+
+    <!-- RRO editor -->
+    <string name="rro_editor_title">RRO Editor — %s</string>
+    <string name="rro_add_override">Add Override</string>
+    <string name="rro_overrides_count">%d overrides</string>
+    <string name="rro_empty_title">No overrides yet</string>
+    <string name="rro_empty_sub">Tap \'Add Override\' to start</string>
+    <string name="rro_add_dialog_title">Add Resource Override</string>
+    <string name="rro_field_resource_name">Resource Name</string>
+    <string name="rro_field_resource_name_hint">e.g. show_ads_banner</string>
+    <string name="rro_field_type">Type</string>
+    <string name="rro_field_value">Value</string>
+    <string name="rro_field_visibility">Visibility</string>
+    <string name="rro_field_dimen_hint">e.g. 16dp, 8sp, 2px</string>
+    <string name="rro_app_resources_title">App resources (reference)</string>
+    <string name="rro_app_resources_sub">From the target APK, grouped by type. Tap a row to start an override where supported (bool, string, integer, color).</string>
+    <string name="rro_app_resources_loading">Scanning APK…</string>
+    <string name="rro_app_resources_error">Could not load resources: %s</string>
+    <string name="rro_app_resources_retry">Retry</string>
+    <string name="rro_app_resources_search_hint">Filter by name…</string>
+    <string name="rro_app_resources_none">No matching resources</string>
+    <string name="rro_section_overrides">Your overrides</string>
+    <string name="rro_resource_unsupported">This resource type cannot be added as a simple values override here.</string>
+    <string name="rro_pick_color">Color map</string>
+    <string name="rro_color_picker_title">Pick color</string>
+    <string name="rro_color_picker_code">Color code</string>
+    <string name="rro_color_picker_hue">Hue</string>
+    <string name="rro_color_picker_saturation">Saturation</string>
+    <string name="rro_color_picker_brightness">Brightness</string>
+    <string name="rro_color_picker_alpha">Alpha</string>
+    <string name="rro_err_no_aapt2">aapt2 not found on device (needed to list resources).</string>
+    <string name="rro_err_no_apk">Could not read the app APK path.</string>
+
+    <!-- RRO editor (MT-style) -->
+    <string name="rro_tab_strings">Strings</string>
+    <string name="rro_tab_colors">Colors</string>
+    <string name="rro_tab_booleans">Booleans</string>
+    <string name="rro_tab_integers">Integers</string>
+    <string name="rro_tab_dimens">Dimens</string>
+    <string name="rro_tab_visibility">Visibility</string>
+    <string name="rro_apk_scanning">Scanning APK resources…</string>
+    <string name="rro_apk_empty">No overlayable resources found for this tab.</string>
+    <string name="rro_locale_default">Default</string>
+    <string name="rro_add_language_chip">+ Add Language</string>
+    <string name="rro_add_language_title">Add language</string>
+    <string name="rro_add_language_hint">Locale code (e.g. es, fr, pt-BR)</string>
+    <string name="rro_add_language_confirm">Add</string>
+    <string name="rro_search_name_or_value">Search name or value…</string>
+    <string name="rro_show_modified_only">Modified only</string>
+    <string name="rro_empty_filtered">No matching resources</string>
+    <string name="rro_sheet_edit_resource">Edit resource</string>
+    <string name="rro_sheet_save">Save</string>
+    <string name="rro_sheet_revert">Revert</string>
+    <string name="rro_ai_translate">AI Translate</string>
+    <string name="rro_modified_count">%d modified</string>
+
+    <!-- LSPosed editor -->
+    <string name="lsposed_editor_title">LSPosed Editor — %s</string>
+    <string name="lsposed_add_hook">Add Hook</string>
+    <string name="lsposed_hooks_count">%d hook(s)</string>
+    <string name="lsposed_empty_title">No hooks defined</string>
+    <string name="lsposed_empty_sub">Tap \'Add Hook\' to begin</string>
+    <string name="lsposed_add_hook_title">Add LSPosed Hook</string>
+    <string name="lsposed_target_class">Target Class</string>
+    <string name="lsposed_target_class_hint">com.example.ClassName</string>
+    <string name="lsposed_method_name">Method Name</string>
+    <string name="lsposed_param_types">Param Types (comma-separated, optional)</string>
+    <string name="lsposed_param_types_hint">java.lang.String, int</string>
+    <string name="lsposed_timing">Hook:</string>
+    <string name="lsposed_timing_before">Before</string>
+    <string name="lsposed_timing_after">After</string>
+    <string name="lsposed_action">Action</string>
+    <string name="lsposed_return_value">Return Value</string>
+    <string name="lsposed_action_return_true">Return True</string>
+    <string name="lsposed_action_return_false">Return False</string>
+    <string name="lsposed_action_return_string">Return String</string>
+    <string name="lsposed_action_return_int">Return Int</string>
+    <string name="lsposed_action_return_null">Return Null</string>
+    <string name="lsposed_long_press_hint">Long-press class or method name to ask Gemini AI</string>
+    <string name="lsposed_add_hook_btn">Add Hook</string>
+    <string name="gemini_dialog_title">Gemini AI</string>
+    <string name="gemini_no_key">No Gemini API key set. Save one on the Dashboard.</string>
+    <string name="gemini_error">Gemini error: %s</string>
+    <string name="gemini_failed">Gemini failed: %s</string>
+
+    <!-- Save patch dialog -->
+    <string name="save_patch_title">Save Patch</string>
+    <string name="save_patch_name">Patch Name</string>
+    <string name="save_developer_name">Developer Name</string>
+    <string name="save_description">Description</string>
+
+    <!-- Blockly editor -->
+    <string name="blockly_title">Blockly Editor</string>
+    <string name="blockly_export_first">Export the logic first</string>
+    <string name="blockly_saved">Blockly patch saved</string>
+    <string name="blockly_applied">Blockly patch applied. Reboot to activate.</string>
+    <string name="blockly_export_btn">Export JSON</string>
+
+    <!-- Patch store -->
+    <string name="store_title">Patch Store</string>
+    <string name="search_patches_hint">Search patches…</string>
+    <string name="filter_all_patches">All Patches</string>
+    <string name="filter_for_my_apps">For My Apps</string>
+    <string name="store_empty_title">No patches found</string>
+    <string name="store_empty_sub">Try changing the filter or search term</string>
+    <string name="store_error_title">Failed to load store</string>
+    <string name="store_loading">Loading store…</string>
+    <string name="store_install_btn">Download &amp; Install</string>
+    <string name="store_downloading">Downloading &amp; installing…</string>
+    <string name="store_app_installed_badge">App Installed</string>
+    <string name="store_patches_count">%d patch</string>
+    <string name="store_patches_count_plural">%d patches</string>
+
+    <!-- Manager -->
+    <string name="manager_title">Installed Models</string>
+    <string name="manager_mismatch_banner">%d patch(es) suspended — target app was updated.</string>
+    <string name="manager_rescue_zip">Rescue ZIP</string>
+    <string name="manager_loading">Loading patches…</string>
+    <string name="manager_empty_title">No patches installed</string>
+    <string name="manager_empty_sub">Create patches in the App Editor or download from the Store</string>
+    <string name="manager_delete_title">Delete Patch</string>
+    <string name="manager_delete_msg">Delete \"%s\"? This will also disable it on the system.</string>
+    <string name="manager_rescue_title">Generate Rescue ZIP</string>
+    <string name="manager_rescue_msg">This will generate a flashable TWRP/OrangeFox ZIP that disables all ModelTop patches. Use this if a patch causes a bootloop.\n\nThe ZIP will be saved to Downloads/ModelTop/.</string>
+    <string name="manager_version_mismatch_detail">Target app updated since patch was created. Verify compatibility before re-enabling.</string>
+    <string name="manager_patches_count">%d patches</string>
+
+    <!-- Dependency Installer / Dashboard actions -->
+    <string name="btn_install_lsposed">Install LSPosed</string>
+    <string name="btn_enable_module">Enable Module in LSPosed</string>
+    <string name="btn_reboot">Reboot Now</string>
+    <string name="install_lsposed_hint">LSPosed framework is required for hook-based patches.</string>
+    <string name="install_downloading">Downloading LSPosed… %d%%</string>
+    <string name="install_flashing">Flashing via %s…</string>
+    <string name="install_success">LSPosed installed! A reboot is required to activate.</string>
+    <string name="install_error">Installation failed: %s</string>
+    <string name="dep_root_error">Root access is required. Install Magisk or KernelSU first.</string>
+    <string name="dashboard_module_inactive">Module Not Activated</string>
+    <string name="dashboard_module_inactive_detail">Enable ModelTop in LSPosed Manager to use hook patches.</string>
+
+    <!-- Snackbar messages -->
+    <string name="snack_draft_saved">Draft saved</string>
+    <string name="snack_rro_applied">RRO applied</string>
+    <string name="snack_lsposed_synced">LSPosed patch synced. Reboot to apply.</string>
+    <string name="snack_patch_enabled">Patch enabled</string>
+    <string name="snack_patch_disabled">Patch disabled</string>
+    <string name="snack_patch_deleted">Patch deleted</string>
+    <string name="snack_export_failed">Export failed</string>
+    <string name="snack_download_failed">Download failed: %s</string>
+    <string name="snack_patch_installed">installed</string>
+    <string name="snack_blockly_export_first">Export the logic first</string>
+    <string name="snack_blockly_saved">Blockly patch saved</string>
+    <string name="snack_blockly_applied">Blockly patch applied. Reboot to activate.</string>
+</resources>
